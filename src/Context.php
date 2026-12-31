@@ -316,13 +316,13 @@ class Context
                 'Template variable error \'' . $varname . '\' must not begin with underscore or contain spaces'
             );
         }
-        $this->$varname = $value;
+        $this->{$varname} = $value;
     }
 
     public function __isset(string $varname): bool
     {
         // it doesn't need to check isset($this->$varname), because PHP does that _before_ calling __isset()
-        return isset($this->_globalContext->$varname) || defined($varname);
+        return isset($this->_globalContext->{$varname}) || defined($varname);
     }
 
     /**
@@ -336,8 +336,8 @@ class Context
         // PHP checks public properties first, there's no need to support them here
 
         // must use isset() to allow custom global contexts with __isset()/__get()
-        if (isset($this->_globalContext->$varname)) {
-            return $this->_globalContext->$varname;
+        if (isset($this->_globalContext->{$varname})) {
+            return $this->_globalContext->{$varname};
         }
 
         if (defined($varname)) {
@@ -424,13 +424,13 @@ class Context
                 // look for method. Both method_exists and is_callable are required
                 // because of __call() and protected methods
                 if (method_exists($base, $current) && is_callable([$base, $current])) {
-                    $base = $base->$current();
+                    $base = $base->{$current}();
                     continue;
                 }
 
                 // look for property
                 if (property_exists($base, $current)) {
-                    $base = $base->$current;
+                    $base = $base->{$current};
                     continue;
                 }
 
@@ -447,12 +447,12 @@ class Context
                 // look for isset (priority over __get)
                 if (method_exists($base, '__isset')) {
                     if ($base->__isset($current)) {
-                        $base = $base->$current;
+                        $base = $base->{$current};
                         continue;
                     }
                 } // ask __get and discard if it returns null
                 elseif (method_exists($base, '__get')) {
-                    $tmp = $base->$current;
+                    $tmp = $base->{$current};
                     if ($tmp !== null) {
                         $base = $tmp;
                         continue;

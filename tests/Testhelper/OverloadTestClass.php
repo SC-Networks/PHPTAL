@@ -46,7 +46,7 @@ class OverloadTestClass
      */
     public function __isset(string $key)
     {
-        return isset($this->$key) || array_key_exists($key, $this->vars);
+        return isset($this->{$key}) || array_key_exists($key, $this->vars);
     }
 
     /**

@@ -13,7 +13,7 @@ parameters:
 			path: src/Context.php
 
 		-
-			rawMessage: 'Property PhpTal\Context::$_slots (array<string, array{(callable(): string)|callable-string, PhpTal\PhpTalInterface, PhpTal\PhpTalInterface}|string>) does not accept array<string, array{(callable(): string)|callable-string, PhpTal\PhpTalInterface, PhpTal\PhpTalInterface}|string>|null.'
+			rawMessage: 'Property PhpTal\Context::$_slots (array<string, array{0: (callable(): string)|callable-string, 1: PhpTal\PhpTalInterface, 2: PhpTal\PhpTalInterface}|string>) does not accept array<string, array{0: (callable(): string)|callable-string, 1: PhpTal\PhpTalInterface, 2: PhpTal\PhpTalInterface}|string>|null.'
 			identifier: assign.propertyType
 			count: 1
 			path: src/Context.php
