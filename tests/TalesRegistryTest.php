@@ -39,7 +39,10 @@ namespace Tests {
     use PhpTal\Exception\ConfigurationException;
     use PhpTal\Exception\UnknownModifierException;
     use PhpTal\TalesRegistry;
+    use ReflectionException;
+    use stdClass;
     use Tests\Testcase\PhpTalTestCase;
+    use Tests\Testhelper\CustomTales;
 
     class TalesRegistryTest extends PhpTalTestCase
     {
@@ -120,6 +123,35 @@ namespace Tests {
             $modifier_key = 'registry_test_7';
             TalesRegistry::registerPrefix($modifier_key, 'registry_test_callback');
             static::assertTrue(TalesRegistry::isRegistered($modifier_key));
+        }
+
+        public function testRegisterTalesClass(): void
+        {
+            TalesRegistry::registerPrefix('registry_test_8', [CustomTales::class, 'upper']);
+            static::assertSame(
+                '<p>OK</p>',
+                $this->newPHPTAL()->setSource('<p tal:content="registry_test_8:string:ok"/>')->execute()
+            );
+        }
+
+        public function testCantRegisterClassWithoutTalesInterface(): void
+        {
+            $this->expectException(ConfigurationException::class);
+            $this->expectExceptionMessage('does not implement');
+            TalesRegistry::registerPrefix('registry_test_9', [stdClass::class, 'upper']);
+        }
+
+        public function testCantRegisterNonStaticMethod(): void
+        {
+            $this->expectException(ConfigurationException::class);
+            $this->expectExceptionMessage('not static');
+            TalesRegistry::registerPrefix('registry_test_10', [CustomTales::class, 'notStatic']);
+        }
+
+        public function testCantRegisterMissingMethod(): void
+        {
+            $this->expectException(ReflectionException::class);
+            TalesRegistry::registerPrefix('registry_test_11', [CustomTales::class, 'doesNotExist']);
         }
     }
 }
